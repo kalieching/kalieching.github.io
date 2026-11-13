@@ -154,14 +154,21 @@ nav a:hover { text-decoration: underline; }
 .project figure img { display: block; width: 100%; height: auto; }
 figcaption { margin-top: 10px; font-size: 12px; color: var(--muted); }
 .publication h3 { font-size: 17px; line-height: 1.45; }
-#egox { --preview-width: clamp(240px, 28vw, 320px); }
-#egox figure { width: 100%; }
+.publication { --preview-width: clamp(240px, 28vw, 320px); }
+.publication figure { width: 100%; }
 .project .publication-authors { margin-bottom: 8px; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
 .publication-authors strong { color: var(--accent); font-weight: 500; white-space: nowrap; }
 .project .publication-meta { margin-bottom: 12px; font-size: 13px; }
 .publication-meta span { color: var(--muted); }
 .publication-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; }
 .publication-links a { padding-block: 6px; }
+.contributions { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.contributions h3 { margin: 0 0 12px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.contributions ul { margin: 0; padding: 0; list-style: none; }
+.contributions li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; line-height: 1.5; }
+.contributions li + li { margin-top: 10px; }
+.contributions .publication-meta { color: var(--muted); font-size: 13px; }
+.contributions .publication-authors { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
 .project-preview { position: relative; }
 .preview-toggle {
   position: absolute;
