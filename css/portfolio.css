@@ -160,6 +160,8 @@ figcaption { margin-top: 10px; font-size: 12px; color: var(--muted); }
 .publication-authors strong { color: var(--accent); font-weight: 500; white-space: nowrap; }
 .project .publication-meta { margin-bottom: 12px; font-size: 13px; }
 .publication-meta span { color: var(--muted); }
+.publication-highlight { color: var(--accent); font-weight: 500; }
+.nowrap { white-space: nowrap; }
 .publication-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; }
 .publication-links a { padding-block: 6px; }
 .contributions { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
