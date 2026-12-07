@@ -1,0 +1,8 @@
+CC BY 4.0: credit must be visible on the published site.
+sewing-machine: "Sewing Machine" by bloodmeat08, https://sketchfab.com/3d-models/1e46878101394d4598dac171399686a5
+dress-form-a: "Mannequin (1900s): M size" by alekseimoskvin1, https://sketchfab.com/3d-models/edce03ca9ee8410b8e0485504597389b
+easel-slim: "Easel" by Alexander.Treiner, https://sketchfab.com/3d-models/7ce5df04efa94b27b6bfe90c4609483a
+Changes: materials replaced; textures resized; some colors adjusted in the scene.
+
+wall, wall-n: polyhaven.com painted_plaster_wall (CC0).
+The table, stool, lamp and mouse are built in code (index.html).
