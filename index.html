@@ -68,7 +68,7 @@
   .back { position: fixed; left: 50%; bottom: 22px; z-index: 11; transform: translateX(-50%); padding: 9px 16px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #07050c; background: var(--y); opacity: 0; visibility: hidden; pointer-events: none; transition: none; } /* gone the instant it's pressed */
   body.outside .back, body.bare .back { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .4s .6s; }
   body.pc .back { bottom: 6px; padding: 7px 14px; }
-  body.os .cursor { display: none !important; }
+  body.os .cursor, body:has(.film:hover) .cursor { display: none !important; }
   .top button { padding: 0; font-size: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--dim); transition: color .2s; }
   .top button:hover, .top button:focus-visible { color: var(--y); }
   @media (orientation: portrait) { body.focused .top { opacity: 0; pointer-events: none; } }
@@ -125,6 +125,8 @@
 
   /* YouTube on the CRT: an iframe warped onto the tube's glass */
   .tv { position: fixed; left: 0; top: 0; width: 500px; height: 370px; transform-origin: 0 0; z-index: 5; pointer-events: none; display: none; border-radius: 44px; overflow: hidden; background: #03120f; }
+  .film { position: fixed; left: 0; top: 0; border: 0; z-index: 11; background: #000; object-fit: contain; opacity: 0; transition: opacity .35s; }
+  .film.on { opacity: 1; }
   .tv.on { display: block; }
   .tv.live { pointer-events: auto; }
   .tv iframe { width: 100%; height: 100%; border: 0; display: block; filter: saturate(1.15) contrast(1.05) brightness(.92); }
@@ -1119,7 +1121,7 @@ C.robotics.slice(0, 2).forEach((it, i) => {
   add(g, plane(2, .16), new THREE.MeshBasicMaterial({ map: title, color: '#cfcfcf', transparent: true, depthWrite: false }), 0, s.h / 2 + .17, 0);
   const scr = add(g, plane(s.w, s.h), new THREE.MeshBasicMaterial({ map: f.t, color: '#e6e6e6' }), 0, 0, .037);
   add(g, box(.05, .015, .01), neon(i ? PAL.c : PAL.y, 3), s.w / 2 - .06, -s.h / 2 - .035, .036);
-  target(scr, { wall: 2, w: s.w + .1, h: s.h + .1, stay: true, kicker: it.meta, title: it.title, sub: it.subtitle, text: it.text, links: it.links, label: 'Watch the video' });
+  target(scr, { wall: 2, w: s.w + .1, h: s.h + .1, stay: true, kicker: it.meta, title: it.title, sub: it.subtitle, text: it.text, links: it.links, film: it.film, fw: s.w, fh: s.h, label: it.film ? 'Watch the video' : 'See the project' });
 });
 
 /* ============================== Wall 3 · library: a lived-in corner ============================== */
@@ -1459,6 +1461,29 @@ function playVideo(it) {
   tv.prepend(f); tv.classList.add('on');
 }
 function stopVideo() { tv.querySelector('iframe')?.remove(); tv.classList.remove('on'); }
+// Robots wall: click a screen that has a film and the full video plays right on it, with sound and controls
+let film = null; // { el, obj }
+function startFilm(obj) {
+  const d = obj.userData.item, yt = ytId(d.film);
+  if (yt) {
+    const el = Object.assign(document.createElement('iframe'), { className: 'film', title: `${d.title} video`, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' });
+    el.addEventListener('load', () => el.classList.add('on'), { once: true });
+    el.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0`; document.body.append(el); film = { el, obj }; return;
+  }
+  const el = Object.assign(document.createElement('video'), { className: 'film', src: d.film, controls: true, playsInline: true, title: d.title });
+  el.addEventListener('playing', () => el.classList.add('on'), { once: true });
+  el.addEventListener('error', () => { if (film && film.el === el) { el.remove(); film.el = null; } }); // can't load it: the silent loop on the wall stays
+  el.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); }); // arrows seek the video instead of turning the room
+  document.body.append(el); film = { el, obj }; el.play().catch(() => el.classList.add('on')); // not allowed to start by itself: show the play button
+}
+function stopFilm() { if (film && film.el) { if (film.el.pause) { film.el.pause(); film.el.removeAttribute('src'); film.el.load(); } film.el.remove(); } film = null; }
+function placeFilm() {
+  if (film && film.obj !== focus) stopFilm();
+  if (!film && focus && focus.userData.item.film && focusT >= 1) startFilm(focus);
+  if (!film || !film.el) return;
+  const d = film.obj.userData.item, [a, b] = [[-1, 1], [1, -1]].map(([x, y]) => { const v = film.obj.localToWorld(new THREE.Vector3(x * d.fw / 2, y * d.fh / 2, 0)).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+  Object.assign(film.el.style, { transform: `translate(${a[0]}px, ${a[1]}px)`, width: `${b[0] - a[0]}px`, height: `${b[1] - a[1]}px` });
+}
 window.__toPage = (what, i = 0) => { // for tests: where a tape / the TV is on screen
   const v = (what === 'tape' ? tapes[i].m : crt).getWorldPosition(new THREE.Vector3()); if (what === 'tv') v.y += .33; v.project(camera);
   return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight];
@@ -2547,7 +2572,7 @@ function frame() {
 
   for (const [w, l] of wallShadows) l.shadow.autoUpdate = Math.cos(yaw + w * Q) > -.2 || (focus && focus.userData.item.wall === w);
   composer.render(); pace(now);
-  placeTV();
+  placeTV(); placeFilm();
   // a nudge the first time you sit at the listening desk
   const atLD = focus && focus.userData.item.frameOn === crtFocus && focusT > .95 && !tapeIn && !(drag && drag.tapeOn);
   const hintNow = atLD ? 'Drag a tape into the TV' : '';

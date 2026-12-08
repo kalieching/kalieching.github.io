@@ -24,19 +24,21 @@ window.ROOM_CONTENT = {
   ],
 
   // South wall. src: the picture (the simple page shows it). video: an .mp4 that plays on the wall in the room, muted and looped.
+  // film: the full video (a YouTube link or an .mp4), with sound and controls; it plays on the screen when someone clicks it.
   // An animated .webp or .gif only shows its first frame in the room, so use video for anything that moves.
   robotics: [
     {
-      src: 'assets/egox-preview.webp', video: 'assets/egox-preview.mp4', title: 'EgoX', subtitle: 'Egocentric Cross-Embodiment Manipulation with Embodiment Dreaming',
+      src: 'assets/egox-preview.webp', video: 'assets/egox-preview.mp4',
+      film: 'https://www.youtube.com/watch?v=DRBQOCBXF8E', title: 'EgoX', subtitle: 'Egocentric Cross-Embodiment Manipulation with Embodiment Dreaming',
       meta: 'Coauthor · Preprint 2026 · Oral, CoRL 2026 Scaling H2R Workshop',
       text: 'EgoX learns shared manipulation skills from egocentric human and robot demonstrations, then adapts them to different robot bodies.',
-      links: [['arXiv', 'https://arxiv.org/abs/2611.16728'], ['Project page', 'https://egox-dream.github.io/'], ['Code', 'https://github.com/egox-dream/egox'], ['Video', 'https://youtu.be/pJRBGfR5qWI']],
+      links: [['arXiv', 'https://arxiv.org/abs/2611.16728'], ['Project page', 'https://egox-dream.github.io/'], ['Code', 'https://github.com/egox-dream/egox'], ['Video', 'https://www.youtube.com/watch?v=DRBQOCBXF8E']],
     },
     {
       src: 'assets/show-dont-tell.webp', title: "Show, Don't Tell", subtitle: 'Detecting Novel Objects by Watching Human Videos',
       meta: 'Coauthor · Preprint 2026 · Robotics and AI Institute',
       text: 'A robot detects new objects from a single human demonstration, building its own labeled dataset and training a task-specific detector without language prompts.',
-      links: [['Paper', 'https://arxiv.org/pdf/2603.12751'], ['Blog post', 'https://rai-inst.com/resources/blog/show-dont-tell-detecting-novel-objects-by-watching-human-demonstrations/']],
+      links: [['Paper', 'https://arxiv.org/pdf/2603.12751'], ['Video', 'https://rai-inst.com/wp-content/uploads/2026/06/Execution_all_sb_NoLight.mp4'], ['Blog post', 'https://rai-inst.com/resources/blog/show-dont-tell-detecting-novel-objects-by-watching-human-demonstrations/']],
     },
   ],
 
