@@ -1094,11 +1094,12 @@ function feedTexture(src, w, h) {
       ctx.fillText('VIDEO SLOT — SET src IN room-content.js', cv.width / 2, cv.height / 2 + 60); ctx.textAlign = 'left';
     };
   } else if (/\.(mp4|webm|mov)$/i.test(src)) {
-    const v = Object.assign(document.createElement('video'), { src, muted: true, loop: true, playsInline: true, autoplay: true });
-    $('#feeds').append(v); v.play().catch(() => {}); f.el = v;
+    const v = Object.assign(document.createElement('video'), { src, muted: true, loop: true, playsInline: true, preload: 'auto' });
+    $('#feeds').append(v); f.el = v;
+    if (!reduce) { const play = () => v.play().catch(() => {}); play(); addEventListener('pointerdown', () => { if (v.paused) play(); }); } // some browsers only allow it after a click
     f.draw = () => { if (v.readyState >= 2) coverDraw(ctx, v, 0, 0, cv.width, cv.height); };
   } else {
-    // an <img> in the document keeps animated webp/gif frames advancing; we copy the current frame
+    // a still picture (browsers only ever copy the first frame of an animated webp/gif)
     const img = Object.assign(document.createElement('img'), { src, decoding: 'async' });
     $('#feeds').append(img); f.el = img;
     f.draw = () => { if (img.complete && img.naturalWidth) coverDraw(ctx, img, 0, 0, cv.width, cv.height); };
@@ -1110,7 +1111,7 @@ C.robotics.slice(0, 2).forEach((it, i) => {
   const s = SCREENS[i], g = new THREE.Group(); g.position.set(s.x, s.y, -R + .14); W2.add(g);
   add(g, box(s.w + .1, s.h + .1, .07), new THREE.MeshBasicMaterial({ color: '#08070c' }), 0, 0, 0); // unlit: the thin side edges flickered white when they caught a lamp
   add(g, box(.12, .12, .14), mat.frame, 0, 0, -.1);
-  const f = feedTexture(it.src, s.w, s.h), year = (/\d{4}/.exec(it.meta) || [''])[0];
+  const f = feedTexture(it.video || it.src, s.w, s.h), year = (/\d{4}/.exec(it.meta) || [''])[0];
   const title = canvasTex(1500, 120, (ctx, w, h) => { // "EgoX, 2026", centered above the video in the same type as the painting titles
     const a = it.title + (year && ','), gap = 18; ctx.textBaseline = 'middle'; ctx.font = '400 66px Grotesk'; const yw = ctx.measureText(year).width; ctx.font = '500 66px Grotesk'; const aw = ctx.measureText(a).width, x = (w - aw - (year ? gap + yw : 0)) / 2;
     ctx.fillStyle = '#f1e8f4'; ctx.fillText(a, x, h / 2); ctx.font = '400 66px Grotesk'; ctx.fillStyle = '#b3a6bd'; ctx.fillText(year, x + aw + gap, h / 2);
@@ -1913,7 +1914,7 @@ const apps = [...(CMP.apps || []), ...(CMP.schools || []).map(a => ({ ...a, scho
 const os = { t0: -1, hits: [], hover: null, px: -1, py: -1, wins: [], drag: null, dirty: true, anim: false, blink: 0, minute: 0, lastDraw: 0, tip: null };
 const linkApps = (C.links || []).filter(l => l.logo);
 [...apps, ...linkApps].forEach(a => { if (a.logo) { a.img = Object.assign(new Image(), { src: a.logo }); a.img.onload = () => (os.dirty = true); } });
-const BOOT = { post: .8, log: 2.9, splash: 6.0, fade: 6.7 };
+const BOOT = { post: .1, log: .8, splash: 1.8, fade: 2.1 }; // seconds: blank, text log, Ubuntu logo, fade to the desktop
 const LOG = [
   ['', 'Starting systemd-journald.service - Journal Service...'], ['OK', 'Started systemd-journald.service - Journal Service.'],
   ['OK', 'Reached target local-fs-pre.target - Preparation for Local File Systems.'], ['OK', 'Found device nvme0n1p2.'],
@@ -2011,12 +2012,12 @@ function dockIcon(ctx, kind, x, y, s) {
 }
 const raise = w => { os.wins = os.wins.filter(x => x !== w).concat(w); os.dirty = true; };
 const closeWin = w => { os.wins = os.wins.filter(x => x !== w); os.dirty = true; };
+const fitEditor = w => { w.h = (files[w.tab].h || 350) + (w.tabs.length > 1 ? 40 : 0); }; // each file can set its own window height (h) and text size (size)
 function openFile(i) {
   let w = os.wins.find(w => w.kind === 'editor');
-  if (!w) { w = { kind: 'editor', x: 790, y: 70, w: 780, h: 300, tabs: [], tab: i, scroll: {} }; os.wins.push(w); }
+  if (!w) { w = { kind: 'editor', x: 790, y: 70, w: 780, h: 350, tabs: [], tab: i, scroll: {} }; os.wins.push(w); }
   if (!w.tabs.includes(i)) w.tabs.push(i);
-  if (files[i].text.split('\n').length > 5) w.h = Math.max(w.h, 660); // room for a longer file
-  w.tab = i; raise(w);
+  w.tab = i; fitEditor(w); raise(w);
 }
 function openTerm() { let w = os.wins.find(w => w.kind === 'term'); if (!w) { w = { kind: 'term', x: 470, y: 230, w: 900, h: 540, t0: performance.now() }; os.wins.push(w); } raise(w); }
 function openApp(i) { let w = os.wins.find(w => w.kind === 'app' && w.app === i); if (!w) { w = { kind: 'app', app: i, x: 520 + i * 26, y: 170 + i * 26, w: 660, h: 360 }; os.wins.push(w); } raise(w); }
@@ -2058,12 +2059,12 @@ function drawEditor(ctx, w, caretOn) {
       const tx = w.x + 8 + k * tw, tid = `tab${id}-${fi}`;
       if (fi === w.tab || hov(tid)) { rr(ctx, tx + 2, top + 5, tw - 4, 30, 7); ctx.fillStyle = fi === w.tab ? '#3e3d44' : '#323238'; ctx.fill(); }
       ctx.fillStyle = fi === w.tab ? '#fff' : UB.dim; ctx.font = `500 14px ${UB.font}`; ctx.textAlign = 'center'; ctx.fillText(files[fi].name, tx + tw / 2, top + 25); ctx.textAlign = 'left';
-      hitbox(tx, top + 4, tw, 32, tid, { win: w, cursor: 'pointer', click: () => { w.tab = fi; os.dirty = true; } });
+      hitbox(tx, top + 4, tw, 32, tid, { win: w, cursor: 'pointer', click: () => { w.tab = fi; fitEditor(w); os.dirty = true; } });
     });
     top += 40;
   }
-  const ax = w.x + 30, ay = top + 22, aw = w.w - 70, ah = w.y + w.h - ay - 20, LH = 32;
-  ctx.font = `400 20px ${UB.mono}`;
+  const ax = w.x + 30, ay = top + 22, aw = w.w - 70, ah = w.y + w.h - ay - 20, FS = f.size || 20, LH = Math.round(FS * 1.6);
+  ctx.font = `400 ${FS}px ${UB.mono}`;
   const lines = wrappedLines(ctx, f.text, aw, `${w.tab}:${aw}`);
   const max = Math.max(0, lines.length * LH - ah + 10), sc = clampN(w.scroll[w.tab] || 0, 0, max); w.scroll[w.tab] = sc;
   ctx.save(); ctx.beginPath(); ctx.rect(w.x, top, w.w, w.y + w.h - top - 6); ctx.clip();
@@ -2072,10 +2073,10 @@ function drawEditor(ctx, w, caretOn) {
   lines.forEach((l, k) => {
     const y = ay + k * LH - sc; if (y <= top - LH || y >= w.y + w.h) return;
     if (!/^https:\/\/\S+$/.test(l)) { ctx.fillText(l, ax, y + 6); return; }
-    const s = new URL(l).host.replace('www.', '') + ' ↗', lw = ctx.measureText(s).width, uid = `url${id}-${w.tab}-${k}`; ctx.fillStyle = hov(uid) ? '#ffb08f' : '#ff7a4a'; ctx.fillText(s, ax, y + 6); ctx.fillRect(ax, y + 28, lw, 1); ctx.fillStyle = UB.text;
+    const s = new URL(l).host.replace('www.', '') + ' ↗', lw = ctx.measureText(s).width, uid = `url${id}-${w.tab}-${k}`; ctx.fillStyle = hov(uid) ? '#ffb08f' : '#ff7a4a'; ctx.fillText(s, ax, y + 6); ctx.fillRect(ax, y + 7 + FS * 1.05, lw, 1); ctx.fillStyle = UB.text;
     const y0 = Math.max(top, y), y1 = Math.min(w.y + w.h - 6, y + LH); if (y1 > y0) urls.push([ax, y0, lw, y1 - y0, uid, { win: w, cursor: 'pointer', click: () => window.open(l, '_blank', 'noopener') }]);
   });
-  if (caretOn && !/^https:/.test(lines[lines.length - 1])) { const last = lines[lines.length - 1] || ''; ctx.fillStyle = '#fff'; ctx.fillRect(ax + ctx.measureText(last).width + 2, ay + (lines.length - 1) * LH - sc + 3, 2, 26); }
+  if (caretOn && !/^https:/.test(lines[lines.length - 1])) { const last = lines[lines.length - 1] || ''; ctx.fillStyle = '#fff'; ctx.fillRect(ax + ctx.measureText(last).width + 2, ay + (lines.length - 1) * LH - sc + 3, 2, FS * 1.3); }
   ctx.textBaseline = 'alphabetic'; ctx.restore();
   if (max > 0) { const th = ah * ah / (ah + max); rr(ctx, w.x + w.w - 12, ay + (ah - th) * sc / max, 6, th, 3); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill(); }
   const ln = lines.length, col = (lines[ln - 1] || '').length + 1, st = `Ln ${ln}, Col ${col}`;
@@ -2124,16 +2125,14 @@ function drawDesktop(ctx, now, caretOn) {
     hitbox(x - 8, y - 8, 120, 136, id, { cursor: 'pointer', click });
     if (tip && hov(id)) os.tip = { x: x + 120, y: y - 4, ...tip };
   };
-  // column 1: work · column 2: schools, then files
+  // left: work, with schools beside it · bottom right: files · links are in the dock
   let row1 = 0, row2 = 0;
   apps.forEach((a, i) => { const col2 = a.school, r = col2 ? row2++ : row1++; icon(col2 ? 226 : 96, 52 + r * 142, a.name, 'app' + i, (x, y) => companyMark(ctx, a, x, y, 72), () => openApp(i), { a }); });
-  files.forEach((f, i) => icon(226, 52 + (row2 + i) * 142, f.name, 'file' + i, (x, y) => fileIcon(ctx, x, y, 72), () => openFile(i)));
-  // column 3: links out, each opens in a new tab
-  linkApps.forEach((l, i) => icon(356, 52 + i * 142, l.label, 'link' + i, (x, y) => companyMark(ctx, l, x, y, 72), () => (l.href.startsWith('mailto:') ? (location.href = l.href) : window.open(l.href, '_blank', 'noopener')), l.tip && { label: l.tip }));
+  files.forEach((f, i) => icon(1456 - (files.length - 1 - i) * 130, 754, f.name, 'file' + i, (x, y) => fileIcon(ctx, x, y, 72), () => openFile(i)));
   os.wins.forEach(w => (w.kind === 'editor' ? drawEditor(ctx, w, caretOn && w === os.wins[os.wins.length - 1]) : w.kind === 'term' ? drawTerm(ctx, w, caretOn && w === os.wins[os.wins.length - 1], now) : drawApp(ctx, w)));
   // dock
   ctx.fillStyle = 'rgba(22,21,26,.9)'; ctx.fillRect(0, 32, 70, OS.H - 32); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(70, 32, 1, OS.H - 32);
-  const DOCK = [['web', 'Web'], ['files', 'Files'], ['editor', 'Text Editor', () => openFile(0)], ['term', 'Terminal', openTerm], ['settings', 'Settings']];
+  const DOCK = [['editor', 'Text Editor', () => openFile(0)], ['term', 'Terminal', openTerm]];
   const dockItem = (kind, name, y, run) => {
     const id = 'dock-' + kind;
     if (hov(id)) { rr(ctx, 6, y - 6, 58, 58, 10); ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill(); os.tip = { x: 78, y: y + 8, label: name }; }
@@ -2143,7 +2142,14 @@ function drawDesktop(ctx, now, caretOn) {
     hitbox(6, y - 6, 58, 58, id, { cursor: 'pointer', click: run || (() => {}) });
   };
   DOCK.forEach(([k, n, run], i) => dockItem(k, n, 48 + i * 64, run));
-  dockItem('grid', 'Show Apps', OS.H - 64);
+  // links, under a divider: each opens in a new tab
+  const ly = 48 + DOCK.length * 64 + 18; if (linkApps.length) { ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(16, ly - 17, 38, 1); }
+  linkApps.forEach((l, i) => {
+    const y = ly + i * 64, id = 'link' + i;
+    if (hov(id)) { rr(ctx, 6, y - 6, 58, 58, 10); ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill(); os.tip = { x: 78, y: y + 8, label: l.tip || l.label }; }
+    companyMark(ctx, l, 14, y + 2, 42);
+    hitbox(6, y - 6, 58, 58, id, { cursor: 'pointer', click: () => (l.href.startsWith('mailto:') ? (location.href = l.href) : window.open(l.href, '_blank', 'noopener')) });
+  });
   // top bar
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, OS.W, 32);
   ctx.fillStyle = '#fff'; rr(ctx, 14, 12, 28, 8, 4); ctx.fill(); ctx.fillStyle = '#6e6d72'; [52, 64].forEach(x => { ctx.beginPath(); ctx.arc(x, 16, 4, 0, Math.PI * 2); ctx.fill(); });
@@ -2182,7 +2188,7 @@ function drawBoot(ctx, t) {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, OS.W, OS.H);
   if (t < BOOT.post) { if ((t * 4 | 0) % 2) { ctx.fillStyle = '#bbb'; ctx.fillRect(40, 48, 12, 3); } return; }
   if (t < BOOT.log) {
-    const n = Math.min(LOG.length, Math.ceil((t - BOOT.post) / (BOOT.log - BOOT.post - .25) * LOG.length)), lh = 22, start = Math.max(0, n - 38);
+    const n = Math.min(LOG.length, Math.ceil((t - BOOT.post) / (BOOT.log - BOOT.post - .15) * LOG.length)), lh = 22, start = Math.max(0, n - 38);
     ctx.font = `400 16px ${UB.mono}`;
     for (let i = start; i < n; i++) {
       const [ok, msg] = LOG[i], y = 36 + (i - start) * lh; let x = 22;
@@ -2191,7 +2197,7 @@ function drawBoot(ctx, t) {
     }
     return;
   }
-  const a = Math.min(1, (t - BOOT.log) / .5);
+  const a = Math.min(1, (t - BOOT.log) / .25);
   ctx.globalAlpha = a; circleOfFriends(ctx, OS.W / 2, OS.H / 2 - 40, 78, '#fff', '#000');
   for (let k = 0; k < 12; k++) { const ang = k / 12 * Math.PI * 2 + t * 5; ctx.fillStyle = `rgba(255,255,255,${(.15 + .85 * (((k - t * 8) % 12 + 12) % 12) / 12) * a})`; ctx.beginPath(); ctx.arc(OS.W / 2 + Math.cos(ang) * 22, OS.H / 2 + 120 + Math.sin(ang) * 22, 3.4, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = '#fff'; ctx.font = `400 34px ${UB.font}`; ctx.textAlign = 'center'; ctx.fillText('ubuntu', OS.W / 2, OS.H - 90);
@@ -2558,6 +2564,7 @@ function frame() {
   const fov = camera.fov; camera.fov = 95; camera.updateProjectionMatrix();
   for (let i = 3; i >= 0; i--) { camera.position.set(0, EYE, 0); camera.lookAt(Math.sin(i * Q) * 4, EYE, -Math.cos(i * Q) * 4); composer.render(); await new Promise(r => setTimeout(r)); }
   camera.fov = fov; camera.updateProjectionMatrix();
+  os.t0 = performance.now(); os.dirty = true; // start the computer as you walk in
   $('#loading').classList.add('done');
   updateCompass();
   requestAnimationFrame(frame);

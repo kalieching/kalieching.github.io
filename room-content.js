@@ -1,15 +1,13 @@
 // Everything shown in the room lives here: edit this file, not index.html.
 // Paths are relative to the main folder. Leave src empty to keep a placeholder.
-const EMAIL = ['kaliefaith', 'gmail.com'].join('@'); // kept in two pieces so spam bots don't find it
 window.ROOM_CONTENT = {
-  intro: "I'm a robotics researcher and designer. I study dexterous manipulation, tactile sensing, and humanoid loco-manipulation. I build interfaces at the intersection of technology and art that enable wellness and self-expression.",
+  intro: "I'm a robotics researcher and designer. I study dexterous manipulation, tactile sensing, and humanoid loco-manipulation. I build interfaces at the intersection of technology and art that enable wellness and self-expression.\n\nEmail 📧: kaliefaith (at) gmail.com",
 
   // Your hand-drawn skyline goes here (a wide PNG/JPG, ~4000×1800, sky at the top).
   // Empty → the generated neon city.
   city: '',
 
   links: [
-    { label: 'Email', href: 'mailto:' + EMAIL, tip: EMAIL, logo: 'assets/logos/email.svg', tile: 'none' },
     { label: 'GitHub', href: 'https://github.com/kalieching', logo: 'assets/logos/github.png', tile: '#ffffff', zoom: .86 },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kalie-ching/', logo: 'assets/logos/linkedin.png', tile: 'none' },
     { label: 'Instagram', href: 'https://www.instagram.com/keggs_o7/', logo: 'assets/logos/instagram.svg.webp', tile: 'none' },
@@ -25,10 +23,11 @@ window.ROOM_CONTENT = {
     { src: 'assets/art/piano.webp', title: 'Con Brio', meta: 'Procreate · 2026', w: 1.3, h: 1.655 },
   ],
 
-  // South wall. src may be an .mp4/.webm (plays muted, looped) or an image / animated .webp.
+  // South wall. src: the picture (the simple page shows it). video: an .mp4 that plays on the wall in the room, muted and looped.
+  // An animated .webp or .gif only shows its first frame in the room, so use video for anything that moves.
   robotics: [
     {
-      src: 'assets/egox-preview.webp', title: 'EgoX', subtitle: 'Egocentric Cross-Embodiment Manipulation with Embodiment Dreaming',
+      src: 'assets/egox-preview.webp', video: 'assets/egox-preview.mp4', title: 'EgoX', subtitle: 'Egocentric Cross-Embodiment Manipulation with Embodiment Dreaming',
       meta: 'Coauthor · Preprint 2026 · Oral, CoRL 2026 Scaling H2R Workshop',
       text: 'EgoX learns shared manipulation skills from egocentric human and robot demonstrations, then adapts them to different robot bodies.',
       links: [['arXiv', 'https://arxiv.org/abs/2611.16728'], ['Project page', 'https://egox-dream.github.io/'], ['Code', 'https://github.com/egox-dream/egox'], ['Video', 'https://youtu.be/pJRBGfR5qWI']],
@@ -76,7 +75,8 @@ window.ROOM_CONTENT = {
     files: [
       { name: 'intro.txt', text: '' },
       // Required by the models' licenses: keep this while the room uses them. A line that is only a web address becomes a clickable link.
-      { name: 'credits.txt', text: [
+      { name: 'credits.txt', size: 14, h: 467, text: [
+        'This website was designed and created from scratch by Kalie using Three.js, GLSL shaders, Canvas 2D and Claude.',
         'Three models in the studio are by other artists, shared under CC BY 4.0, modified.',
         '"Mannequin (1900s): M size" by alekseimoskvin1\nhttps://sketchfab.com/3d-models/edce03ca9ee8410b8e0485504597389b',
         '"Sewing Machine" by bloodmeat08\nhttps://sketchfab.com/3d-models/1e46878101394d4598dac171399686a5',
@@ -94,7 +94,7 @@ window.ROOM_CONTENT = {
       { name: 'Robotics and AI Institute', role: 'Research Engineer II', when: 'Jul 2024 – Aug 2026', logo: 'assets/logos/rai.jpeg', mark: 'rai',
         text: 'Trained imitation learning (VLA) and reinforcement learning policies for robot manipulation. Also interned here in fall 2023 (then the Boston Dynamics AI Institute).' },
       { name: 'Cruise', role: 'Autonomy Systems Engineer Intern', when: 'May – Aug 2023', logo: 'assets/logos/cruise.jpeg', mark: 'cruise' },
-      { name: 'Microsoft', role: 'Software Engineer Intern · Azure SQL Hyperscale', when: 'Summer 2022', logo: 'assets/logos/microsoft.svg.webp', zoom: .84, tile: 'none', mark: 'microsoft' },
+      { name: 'Microsoft', role: 'Software Engineer Intern · Azure SQL Hyperscale', when: 'May – Aug 2022', logo: 'assets/logos/microsoft.svg.webp', zoom: .84, tile: 'none', mark: 'microsoft' },
       { name: 'NASA Ames Research Center', role: 'Software Engineering Intern · Astrobee', when: 'May – Aug 2021', logo: 'assets/logos/nasa.png', zoom: 1.04, tile: 'none', mark: 'nasa' },
     ],
     // Schools: same fields, shown in their own column on the desktop.
